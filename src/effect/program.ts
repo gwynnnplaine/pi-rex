@@ -23,6 +23,7 @@ import * as Context from "effect/Context"
 import * as Effect from "effect/Effect"
 import * as Exit from "effect/Exit"
 import * as Layer from "effect/Layer"
+import * as Option from "effect/Option"
 import * as ManagedRuntime from "effect/ManagedRuntime"
 import { compile, type Static } from "@earendil-works/pi-schema"
 import type { EventMap, Program, Spec, SpecEvent, Started } from "./manifest.ts"
@@ -109,6 +110,11 @@ export const defineProgram = <S extends Spec, R, E>(
           { signal }
         )
         if (Exit.isSuccess(exit)) return exit.value
+        // Pi's abort: a plain result, since Pi already shows the turn as aborted.
+        if (Cause.hasInterruptsOnly(exit.cause)) return { content: [{ type: "text", text: "Aborted." }], details: undefined }
+        // An expected failure is a typed value whose message is written for the model: no stack.
+        const expected = Option.getOrUndefined(Cause.findErrorOption(exit.cause))
+        if (expected instanceof Error) throw new Error(expected.message)
         throw new Error(`${spec.name}: ${name} failed:\n${Cause.pretty(exit.cause)}`)
       },
       dispose: () => runtime.dispose()

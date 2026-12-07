@@ -16,7 +16,7 @@ import {
   WaitTimedOut
 } from "../src/program.ts"
 
-const env: TerminalEnv = { here: { session: "session:s", block: "block:pi" }, shell: "/bin/zsh" }
+const env: TerminalEnv = { here: { session: "session:s", block: "block:pi" }, shell: "/bin/zsh", inherit: {} }
 const timing = { pollMs: 1, stallMs: 40 }
 
 type Calls = Ref.Ref<ReadonlyArray<ReadonlyArray<string>>>

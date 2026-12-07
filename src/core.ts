@@ -199,6 +199,20 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
 /** Multiline, so ^ and $ anchor at the screen's line ends. */
 const SCREEN_FLAGS = "m"
 
+/**
+ * A leading inline flag group, `(?i)` as PCRE and Python write it, which
+ * JavaScript rejects; models write it often. Its flags join SCREEN_FLAGS.
+ */
+const INLINE_FLAGS = /^\(\?([ims]+)\)/
+
+/** `source` as a screen RegExp, with a leading `(?ims)` group read as flags. */
+export const screenRegExp = (source: string): RegExp => {
+  const inline = INLINE_FLAGS.exec(source)
+  if (inline === null) return new RegExp(source, SCREEN_FLAGS)
+  const flags = (inline[1] ?? "").split("").filter((f) => !SCREEN_FLAGS.includes(f)).join("")
+  return new RegExp(source.slice(inline[0].length), flags + SCREEN_FLAGS)
+}
+
 const conditionOf = (
   pattern: string | undefined,
   syntax: "Regex" | "Literal",
@@ -207,8 +221,8 @@ const conditionOf = (
   if (states !== undefined) return Result.succeed({ kind: "State", states })
   if (pattern === undefined) return Result.succeed({ kind: "Exit" })
   try {
-    const source = syntax === "Regex" ? pattern : escape(pattern)
-    return Result.succeed({ kind: "Output", pattern: new RegExp(source, SCREEN_FLAGS) })
+    const regexp = syntax === "Regex" ? screenRegExp(pattern) : new RegExp(escape(pattern), SCREEN_FLAGS)
+    return Result.succeed({ kind: "Output", pattern: regexp })
   } catch (cause) {
     return Result.fail(`pattern is not a valid regular expression: ${String(cause)}`)
   }
@@ -230,6 +244,16 @@ export const describeCondition = (condition: Condition): string => {
 
 export type OpenRequest = Extract<Request, { kind: "Open" }>
 
+/** Variables an opened terminal takes from Pi's environment, by name. */
+export type Inherited = Readonly<Record<string, string>>
+
+/**
+ * The variables `open` passes on: Pi's config directory, so an agent opened in
+ * a pane uses the same Pi config as its parent. Rex starts each terminal from
+ * the login environment, which drops it otherwise.
+ */
+export const INHERITED_NAMES = ["PI_CODING_AGENT_DIR"] as const
+
 /** The terminal flavor `rex run` starts; a float names it in its layout. */
 const SHELL_FLAVOR = "com.superlogical.terminal.shell"
 
@@ -247,14 +271,18 @@ export const openArgs = (
   request: OpenRequest,
   here: Here,
   shell: string,
-  window: string | undefined
+  window: string | undefined,
+  inherit: Inherited = {}
 ): ReadonlyArray<string> => {
   const { program } = request
+  const env = Object.entries(inherit)
   switch (request.placement) {
     case "float": {
+      const withEnv = env.length === 0 ? {} : { env: Object.fromEntries(env) }
       const options = program.kind === "Shell"
-        ? { cwd: request.cwd, command: [shell] }
+        ? { cwd: request.cwd, command: [shell], ...withEnv }
         : {
+          ...withEnv,
           cwd: request.cwd,
           command: [shell, "-c", program.command],
           interactive: true,
@@ -277,7 +305,8 @@ export const openArgs = (
       const run = program.kind === "Shell"
         ? ["--", shell]
         : ["--interactive", "--keep-open", "--", shell, "-c", program.command]
-      return ["run", "--json", `--focus=${request.focus}`, "--label", request.label, "-c", request.cwd, ...where, ...run]
+      const envArgs = env.flatMap(([name, value]) => ["--env", `${name}=${value}`])
+      return ["run", "--json", `--focus=${request.focus}`, "--label", request.label, "-c", request.cwd, ...envArgs, ...where, ...run]
     }
     default:
       return absurd(request.placement)

@@ -16,6 +16,7 @@ import {
   openArgs,
   openedBlock,
   parseRequest,
+  type OpenRequest,
   type Request,
   sendArgs,
   windowOf
@@ -159,6 +160,18 @@ describe("argv", () => {
   })
 })
 
+describe("open passes Pi's config directory on", () => {
+  it("as --env for a tab or split, and as options.env for a float", () => {
+    const open: OpenRequest = { kind: "Open", program: { kind: "Command", command: "pi" }, cwd: "/r", label: "a", placement: "right", focus: false }
+    const inherit = { PI_CODING_AGENT_DIR: "/demo/agent" }
+    const run = openArgs(open, here, "/bin/zsh", undefined, inherit)
+    assert.deepStrictEqual(run.slice(run.indexOf("--env"), run.indexOf("--env") + 2), ["--env", "PI_CODING_AGENT_DIR=/demo/agent"])
+    const float = JSON.parse(openArgs({ ...open, placement: "float" }, here, "/bin/zsh", undefined, inherit)[5] ?? "")
+    assert.deepStrictEqual(float.layout.block.options.env, inherit)
+    assert.notInclude([...openArgs(open, here, "/bin/zsh", undefined)], "--env")
+  })
+})
+
 describe("openedBlock", () => {
   it("takes the first block id rex run printed", () => {
     assert.strictEqual(openedBlock(`{"window_id":"window:w","block_ids":["block:b"],"revision":1}`), "block:b")
@@ -240,6 +253,13 @@ describe("parseRequest: wait, send with wait, and the herdr-parity actions", () 
     assert.isFalse(literal.condition.pattern.test("ready (1s2s)"))
     assert.isTrue(regex.condition.pattern.test("log\nready now"))
     assert.strictEqual(regex.timeoutMs, 5000)
+  })
+
+  it("reads a leading (?i) group as a flag, as models write it", () => {
+    const request = parsed({ action: "wait", block: "dev", pattern: "(?i)(ready|listening)", regex: true })
+    if (request.kind !== "Wait" || request.condition.kind !== "Output") throw new Error("not an output wait")
+    assert.isTrue(request.condition.pattern.test("Server READY"))
+    assert.strictEqual(request.condition.pattern.flags, "im")
   })
 
   it("rejects conflicting or malformed wait conditions", () => {

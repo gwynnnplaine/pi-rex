@@ -2,6 +2,8 @@
 
 A [Pi](https://pi.dev) tool for [Rex](https://www.superlogical.com/rex), the terminal Pi runs in. Pi can open tabs and panes the user can see, run another agent in one and wait for its turn, wait for a command to exit or print something, and read, type into, rename, focus or close any pane in the session.
 
+![Pi opens a dev server below and a reviewer agent on the right, waits for each, then closes both](docs/demo.gif)
+
 It fills the role of `pi-herdr` for Herdr users moving to Rex.
 
 ## Install
@@ -33,6 +35,8 @@ A `block` target is a label, a full block id, or an id ending (as `rex` itself a
 Agent waits read the state a program reports to Rex with OSC 7501: `idle`, `working`, `done`, `blocked` or `error`. Pi reports it on its own. Other agents work with `wait` on exit or output, and with `send` without `wait`, until they report a state.
 
 `send` with `wait` fails with a stall, not success, when no new state is reported within 10 seconds of the input: the text was typed, but may not have started a turn.
+
+A pane opened from a Pi with `PI_CODING_AGENT_DIR` set gets the same value, so an agent started there uses the same Pi config.
 
 ### Driving another agent
 

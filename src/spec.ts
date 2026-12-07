@@ -56,7 +56,7 @@ export const REX_PARAMS = obj({
     description:
       "wait: text to wait for on the screen (existing output counts). Leave out pattern and states to wait for the program to exit."
   })),
-  regex: opt(bool({ description: "wait: read pattern as a JavaScript regular expression. Default false." })),
+  regex: opt(bool({ description: "wait: read pattern as a JavaScript regular expression (a leading (?i) is read as the i flag). Default false." })),
   states: opt(arr(oneOf(AGENT_STATES), {
     minItems: 1,
     description:

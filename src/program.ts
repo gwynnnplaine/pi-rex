@@ -20,6 +20,8 @@ import {
   findOpened,
   focusArgs,
   type Here,
+  type Inherited,
+  INHERITED_NAMES,
   isBlockId,
   lastLines,
   listArgs,
@@ -223,6 +225,8 @@ export interface TerminalEnv {
   readonly here: Here | undefined
   /** The shell a command runs in, so its syntax and PATH are the user's. */
   readonly shell: string
+  /** Variables `open` passes on to new terminals (see INHERITED_NAMES). */
+  readonly inherit: Inherited
 }
 
 /**
@@ -236,7 +240,13 @@ export const envFrom = (env: NodeJS.ProcessEnv): TerminalEnv => {
   const here = block === undefined || block === ""
     ? undefined
     : { session: session === undefined || session === "" ? block : session, block }
-  return { here, shell: env["SHELL"] || "/bin/zsh" }
+  const inherit = Object.fromEntries(
+    INHERITED_NAMES.flatMap((name) => {
+      const value = env[name]
+      return value === undefined || value === "" ? [] : [[name, value] as const]
+    })
+  )
+  return { here, shell: env["SHELL"] || "/bin/zsh", inherit }
 }
 
 /**
@@ -413,7 +423,7 @@ export class Terminals extends Context.Service<Terminals, {
             const window = request.placement === "float"
               ? windowOf(yield* cli.run(viewArgs(env.here)), env.here.block)
               : undefined
-            const stdout = yield* cli.run(openArgs(request, env.here, env.shell, window))
+            const stdout = yield* cli.run(openArgs(request, env.here, env.shell, window, env.inherit))
             const block = openedBlock(stdout)
             if (block === undefined) return yield* new OpenUncertain({ label: request.label, stdout })
             const entry: Opened = { block, label: request.label }

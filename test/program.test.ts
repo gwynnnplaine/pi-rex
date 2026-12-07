@@ -7,7 +7,7 @@ import * as Ref from "effect/Ref"
 import type { Request } from "../src/core.ts"
 import { AmbiguousPane, envFrom, LabelTaken, NoSuchPane, NotInRex, OwnPane, RexCli, RexFailed, Terminals, type TerminalEnv } from "../src/program.ts"
 
-const env: TerminalEnv = { here: { session: "session:s", block: "block:pi" }, shell: "/bin/zsh" }
+const env: TerminalEnv = { here: { session: "session:s", block: "block:pi" }, shell: "/bin/zsh", inherit: {} }
 
 /** A RexCli that records each argv and answers by subcommand; `close` fails as not found for `missing`. */
 const fakeCli = (calls: Ref.Ref<ReadonlyArray<ReadonlyArray<string>>>, missing: ReadonlySet<string> = new Set()) =>
