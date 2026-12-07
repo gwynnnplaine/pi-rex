@@ -13,7 +13,7 @@ Built on [Effect](https://effect.website): every action is parsed into a typed r
 ## Install
 
 ```bash
-pi install git:github.com/gwynnnplaine/pi-rex@v0.2.0
+pi install git:github.com/gwynnnplaine/pi-rex@v0.2.1
 ```
 
 The tag pins the version; leave it off to follow `master`.
@@ -65,3 +65,7 @@ pnpm install
 pnpm check   # typecheck, lint, tests
 pi --no-extensions -e .   # try it
 ```
+
+## Release
+
+Bump `version` in `package.json`, add a `## [x.y.z] - date` section to `CHANGELOG.md`, commit, then `git tag -m "pi-rex x.y.z" vx.y.z && git push origin vx.y.z`. The release workflow checks that the tag matches the version, runs `pnpm check`, and publishes a GitHub release with that changelog section as notes.
