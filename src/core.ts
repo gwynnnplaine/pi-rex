@@ -25,6 +25,7 @@ export type Condition =
   | { readonly kind: "Exit" }
   | { readonly kind: "Output"; readonly pattern: RegExp }
   | { readonly kind: "State"; readonly states: NonEmpty<AgentState> }
+  | { readonly kind: "Port"; readonly port: number | "any" }
 
 /** `send` with `wait`: settle once the agent has started and reached one of `states`. */
 export interface Settle {
@@ -97,7 +98,7 @@ const FIELDS: { readonly [A in Action]: ReadonlyArray<keyof RexParams> } = {
   open: ["action", "command", "cwd", "label", "placement", "focus"],
   read: ["action", "block", "lines"],
   send: ["action", "block", "text", "keys", "wait", "states", "timeout"],
-  wait: ["action", "block", "pattern", "regex", "states", "timeout"],
+  wait: ["action", "block", "pattern", "regex", "port", "states", "timeout"],
   status: ["action", "block"],
   list: ["action"],
   rename: ["action", "block", "label"],
@@ -167,9 +168,12 @@ export const parseRequest = (params: RexParams, cwd: string): Result.Result<Requ
     case "wait": {
       if (block === undefined) return needBlock()
       const states = nonEmpty(params.states)
-      if (params.pattern !== undefined && states !== undefined) return invalid("set pattern or states, not both.")
+      const set = [params.pattern, params.port, states].filter((c) => c !== undefined).length
+      if (set > 1) return invalid("set one of pattern, port or states.")
       if (params.regex !== undefined && params.pattern === undefined) return invalid("regex applies only with pattern.")
-      const condition = conditionOf(params.pattern, params.regex === true ? "Regex" : "Literal", states)
+      const condition = params.port === undefined
+        ? conditionOf(params.pattern, params.regex === true ? "Regex" : "Literal", states)
+        : Result.succeed<Condition>({ kind: "Port", port: params.port })
       if (Result.isFailure(condition)) return invalid(condition.failure)
       return Result.succeed({ kind: "Wait", target: block, condition: condition.success, timeoutMs: timeoutMs(params) })
     }
@@ -237,6 +241,8 @@ export const describeCondition = (condition: Condition): string => {
       return `output matching ${condition.pattern}`
     case "State":
       return `state ${condition.states.join(" or ")}`
+    case "Port":
+      return condition.port === "any" ? "a listening TCP port" : `listening on TCP port ${condition.port}`
     default:
       return absurd(condition)
   }
@@ -351,7 +357,7 @@ export const focusArgs = (block: string): ReadonlyArray<string> => ["focus", blo
 export const listArgs = (here: Here): ReadonlyArray<string> => ["block", "ls", "-s", here.session, "--json"]
 
 /** `rex block call` argv for a terminal method that takes no arguments. */
-export const callArgs = (block: string, method: "program_status" | "process"): ReadonlyArray<string> => [
+export const callArgs = (block: string, method: "program_status" | "process" | "ports"): ReadonlyArray<string> => [
   "block",
   "call",
   "-b",
@@ -430,6 +436,39 @@ export const processOf = (stdout: string): Result.Result<ProcessInfo, string> =>
         exit: p.last_exit === null ? undefined : { code: p.last_exit.exit_code, error: p.last_exit.error }
       })
   })
+
+/** One TCP port a program in the terminal listens on. */
+export interface Listener {
+  readonly port: number
+  readonly address: string
+  readonly pid: number
+}
+
+/** A terminal's listening ports; `isPartial` when Rex could not look at every process, so a missing port may be open. */
+export interface Ports {
+  readonly listeners: ReadonlyArray<Listener>
+  readonly isPartial: boolean
+}
+
+const PortsOutput = Schema.fromJsonString(Schema.Struct({
+  status: Schema.String,
+  ports: Schema.NullOr(Schema.Array(Schema.Struct({ port: Schema.Number, address: Schema.String, pid: Schema.Number })))
+}))
+const decodePorts = Schema.decodeUnknownResult(PortsOutput)
+
+export const portsOf = (stdout: string): Result.Result<Ports, string> =>
+  Result.match(decodePorts(stdout), {
+    onFailure: (error) => Result.fail(String(error)),
+    onSuccess: (p) => Result.succeed({ listeners: p.ports ?? [], isPartial: p.status === "partial" })
+  })
+
+/** The listeners that satisfy `port`: every one for "any", else those on that port at any address. */
+export const matchingListeners = (ports: Ports, port: number | "any"): ReadonlyArray<Listener> =>
+  port === "any" ? ports.listeners : ports.listeners.filter((l) => l.port === port)
+
+/** Listeners as a reply names them: "4321 on ::, 9229 on 127.0.0.1". */
+export const describeListeners = (listeners: ReadonlyArray<Listener>): string =>
+  listeners.length === 0 ? "none" : listeners.map((l) => `${l.port} on ${l.address}`).join(", ")
 
 /** A pane in `rex block ls`. */
 export interface Pane {

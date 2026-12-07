@@ -25,7 +25,7 @@ One tool, one `action` per call.
 | `open` | Start a shell or a `command` in a new `tab`, a pane `right` or `below` Pi, or a `float`ing pane. Background by default; `focus: true` shows it. |
 | `read` | The last `lines` of a pane's screen (default 200). |
 | `send` | Type `text` and press `keys` (`enter`, `ctrl+c`, `escape`, …). With `wait: true`, return once the agent in the pane has started and finished the turn, with its screen. |
-| `wait` | Block until the program exits (default), its screen matches `pattern` (`regex: true` for a regular expression), or the agent reaches one of `states`. `timeout` in seconds, default 600, max 14400. |
+| `wait` | Block until the program exits (default), it listens on a TCP `port` (a number or `"any"`, read from Rex rather than the screen, so the way to wait for a dev server), its screen matches `pattern` (`regex: true` for a regular expression), or the agent reaches one of `states`. `timeout` in seconds, default 600, max 14400. |
 | `status` | The agent's reported state and message, the foreground program, the exit code. |
 | `list` | Every pane in the session, with its agent state. |
 | `rename`, `focus`, `close` | As named. |

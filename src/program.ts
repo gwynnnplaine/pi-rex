@@ -33,6 +33,10 @@ import {
   panesOf,
   parseRequest,
   processOf,
+  portsOf,
+  matchingListeners,
+  describeListeners,
+  type Listener,
   type ProcessInfo,
   type Registry,
   renameArgs,
@@ -267,6 +271,7 @@ export class Terminals extends Context.Service<Terminals, {
 
     const statusOfBlock = (block: string) => decoded(callArgs(block, "program_status"), statusOf)
     const processOfBlock = (block: string) => decoded(callArgs(block, "process"), processOf)
+    const portsOfBlock = (block: string) => decoded(callArgs(block, "ports"), portsOf)
     const screen = (block: string) => cli.run(captureArgs(block))
     const tail = (block: string) => Effect.map(screen(block), (text) => lastLines(text, TAIL_LINES).text)
 
@@ -351,6 +356,8 @@ export class Terminals extends Context.Service<Terminals, {
         | { readonly kind: "Closed" }
         | { readonly kind: "Matched"; readonly line: string }
         | { readonly kind: "Reached"; readonly status: AgentStatus }
+        | { readonly kind: "Listening"; readonly listeners: ReadonlyArray<Listener> }
+        | { readonly kind: "ExitedFirst"; readonly exit: NonNullable<ProcessInfo["exit"]> }
 
       const waitFor = (target: Opened, condition: Condition, timeoutMs: number) =>
         Effect.gen(function*() {
@@ -384,6 +391,23 @@ export class Terminals extends Context.Service<Terminals, {
                     && (condition.states as ReadonlyArray<string>).includes(status.state)
                   return reached ? { kind: "Reached", status } : undefined
                 })
+              case "Port":
+                return Effect.all([portsOfBlock(target.block), processOfBlock(target.block)]).pipe(
+                  Effect.map(([ports, proc]): WaitEnd | undefined => {
+                    const hits = matchingListeners(ports, condition.port)
+                    if (hits.length > 0) return { kind: "Listening", listeners: ports.listeners }
+                    if (proc.exit !== undefined) return { kind: "ExitedFirst", exit: proc.exit }
+                    const seen = `listening on ${describeListeners(ports.listeners)}`
+                    last = ports.isPartial
+                      ? `${seen}; Rex could not look at every process, so the port may be open`
+                      : seen
+                    return undefined
+                  }),
+                  Effect.catchIf(
+                    (e): e is RexFailed => e instanceof RexFailed && e.code === NOT_FOUND,
+                    () => Effect.succeed<WaitEnd>({ kind: "Closed" })
+                  )
+                )
               default:
                 return absurd(condition)
             }
@@ -474,6 +498,10 @@ export class Terminals extends Context.Service<Terminals, {
                   return `"${target.label}" shows ${describeCondition(request.condition)}: ${end.line}`
                 case "Reached":
                   return `"${target.label}" is ${describeStatus(end.status)}.`
+                case "Listening":
+                  return `"${target.label}" is listening on ${describeListeners(end.listeners)}. Listening means bound; read it if the server compiles before serving.`
+                case "ExitedFirst":
+                  return `"${target.label}" exited ${end.exit.code}${end.exit.error === undefined ? "" : ` (${end.exit.error})`} before ${describeCondition(request.condition)}; read the output for why.`
                 default:
                   return absurd<string>(end)
               }

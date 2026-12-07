@@ -27,6 +27,7 @@ interface Script {
   /** `MISSING` answers as a terminal that no longer exists. */
   readonly process?: Array<string>
   readonly screen?: Array<string>
+  readonly ports?: Array<string>
 }
 
 const MISSING = "missing"
@@ -48,6 +49,7 @@ const scriptedCli = (calls: Calls, script: Script) => {
         if (command === "capture") return next(script.screen, "line\n")
         if (command === "block" && sub === "call") {
           if (args[4] === "program_status") return next(script.status, `{"records":[]}`)
+          if (args[4] === "ports") return next(script.ports, `{"status":"ok","ports":[]}`)
           const answer = next(script.process, `{"last_exit":null}`)
           if (answer === MISSING) return yield* new RexFailed({ args, code: 3, stderr: "not found", killed: false })
           return answer
@@ -148,6 +150,49 @@ describe("wait", () => {
         run({ kind: "Wait", target: "agent", condition: { kind: "State", states: ["done"] }, timeoutMs: 20 })
       )
       assert.instanceOf(failure(timedOut), WaitTimedOut)
+    }))
+})
+
+const portsJson = (status: string, ports: ReadonlyArray<number>) =>
+  JSON.stringify({ status, ports: ports.map((port) => ({ port, address: "::", protocol: "tcp", pid: 7 })) })
+
+describe("wait for a port", () => {
+  it.live("returns once the pane listens on the port, naming every listener", () =>
+    Effect.gen(function*() {
+      const { run } = yield* setup({ ports: [portsJson("ok", []), portsJson("ok", [9229]), portsJson("ok", [9229, 4321])] })
+      const result = yield* run({ kind: "Wait", target: "agent", condition: { kind: "Port", port: 4321 }, timeoutMs: 1000 })
+      assert.include(textOf(result), `"agent" is listening on 9229 on ::, 4321 on ::.`)
+    }))
+
+  it.live("with any, returns on the first listener", () =>
+    Effect.gen(function*() {
+      const { run } = yield* setup({ ports: [portsJson("ok", []), portsJson("ok", [5173])] })
+      const result = yield* run({ kind: "Wait", target: "agent", condition: { kind: "Port", port: "any" }, timeoutMs: 1000 })
+      assert.include(textOf(result), "listening on 5173 on ::")
+    }))
+
+  it.live("ends early when the program exits before listening", () =>
+    Effect.gen(function*() {
+      const { run } = yield* setup({ process: [`{"last_exit":{"exit_code":1,"error":"exit status 1"}}`] })
+      const result = yield* run({ kind: "Wait", target: "agent", condition: { kind: "Port", port: 4321 }, timeoutMs: 1000 })
+      assert.include(textOf(result), `"agent" exited 1 (exit status 1) before listening on TCP port 4321`)
+    }))
+
+  it.live("on timeout with a partial port list, says the port may be open", () =>
+    Effect.gen(function*() {
+      const { run } = yield* setup({ ports: [portsJson("partial", [9229])] })
+      const error = failure(yield* Effect.exit(
+        run({ kind: "Wait", target: "agent", condition: { kind: "Port", port: 4321 }, timeoutMs: 20 })
+      ))
+      assert.instanceOf(error, WaitTimedOut)
+      assert.include(error.message, "listening on 9229 on ::; Rex could not look at every process, so the port may be open")
+    }))
+
+  it.live("treats a pane that closed as ended", () =>
+    Effect.gen(function*() {
+      const { run } = yield* setup({ process: [MISSING] })
+      const result = yield* run({ kind: "Wait", target: "agent", condition: { kind: "Port", port: 4321 }, timeoutMs: 1000 })
+      assert.include(textOf(result), "closed")
     }))
 })
 

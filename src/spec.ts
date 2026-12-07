@@ -1,4 +1,4 @@
-import { arr, bool, int, obj, oneOf, opt, type Static, str } from "@earendil-works/pi-schema"
+import { arr, bool, int, lit, obj, oneOf, opt, type Static, str, union } from "@earendil-works/pi-schema"
 import { defineSpec } from "./effect/manifest.ts"
 
 /** The most screen lines one `read` returns. */
@@ -17,7 +17,7 @@ export const AGENT_STATES = ["idle", "working", "done", "blocked", "error"] as c
 export const REX_PARAMS = obj({
   action: oneOf(["open", "read", "send", "wait", "status", "list", "rename", "focus", "close"], {
     description:
-      "open: start a terminal (a shell, a command, or an agent such as `pi --model …`) in a new Rex tab, a pane beside this one, or a floating pane. read: print its screen. send: type text and/or press keys; with wait, also wait for an agent to finish the turn. wait: block until the program exits, output matches pattern, or an agent reaches one of states. status: an agent's reported state and the foreground process. list: every pane in this session with its state. rename: relabel a terminal. focus: show a pane to the user. close: close it."
+      "open: start a terminal (a shell, a command, or an agent such as `pi --model …`) in a new Rex tab, a pane beside this one, or a floating pane. read: print its screen. send: type text and/or press keys; with wait, also wait for an agent to finish the turn. wait: block until the program exits, listens on a TCP port (the way to wait for a server), output matches pattern, or an agent reaches one of states. status: an agent's reported state and the foreground process. list: every pane in this session with its state. rename: relabel a terminal. focus: show a pane to the user. close: close it."
   }),
   command: opt(str({
     minLength: 1,
@@ -54,7 +54,11 @@ export const REX_PARAMS = obj({
   pattern: opt(str({
     minLength: 1,
     description:
-      "wait: text to wait for on the screen (existing output counts). Leave out pattern and states to wait for the program to exit."
+      "wait: text to wait for on the screen (existing output counts), for programs that never listen on a port, such as a watcher, a test run or a server in Docker. Leave out pattern, port and states to wait for the program to exit."
+  })),
+  port: opt(union([int({ minimum: 1, maximum: 65_535 }), lit("any")], {
+    description:
+      "wait: a TCP port, or \"any\", that a program in the pane must listen on; read from Rex, not the screen, so prefer it to pattern for a dev server. Listening means bound, not always done compiling. Ends early if the program exits first. Returns every port the pane listens on."
   })),
   regex: opt(bool({ description: "wait: read pattern as a JavaScript regular expression (a leading (?i) is read as the i flag). Default false." })),
   states: opt(arr(oneOf(AGENT_STATES), {

@@ -262,8 +262,16 @@ describe("parseRequest: wait, send with wait, and the herdr-parity actions", () 
     assert.strictEqual(request.condition.pattern.flags, "im")
   })
 
+  it("reads port as a number or any, alone", () => {
+    const request = parsed({ action: "wait", block: "dev", port: 4321 })
+    assert.deepStrictEqual(request.kind === "Wait" && request.condition, { kind: "Port", port: 4321 })
+    const any = parsed({ action: "wait", block: "dev", port: "any" })
+    assert.deepStrictEqual(any.kind === "Wait" && any.condition, { kind: "Port", port: "any" })
+    assert.include(reason({ action: "wait", block: "dev", port: 4321, pattern: "ready" }), "set one of pattern, port or states")
+  })
+
   it("rejects conflicting or malformed wait conditions", () => {
-    assert.include(reason({ action: "wait", block: "a", pattern: "x", states: ["idle"] }), "not both")
+    assert.include(reason({ action: "wait", block: "a", pattern: "x", states: ["idle"] }), "set one of pattern, port or states")
     assert.include(reason({ action: "wait", block: "a", regex: true }), "only with pattern")
     assert.include(reason({ action: "wait", block: "a", pattern: "(", regex: true }), "not a valid regular expression")
   })
