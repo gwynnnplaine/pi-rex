@@ -1,0 +1,35 @@
+{
+  "name": "@gwynnnplaine/pi-rex",
+  "version": "0.1.0",
+  "description": "A Pi tool for Rex: open panes and tabs, run other agents in them, wait for an exit, output or an agent's turn, read, type, rename, focus and close.",
+  "keywords": ["pi-package", "pi", "rex", "terminal", "agents"],
+  "license": "MIT",
+  "type": "module",
+  "repository": { "type": "git", "url": "git+https://github.com/gwynnnplaine/pi-rex.git" },
+  "files": ["src", "README.md", "CHANGELOG.md", "LICENSE"],
+  "pi": {
+    "extensions": ["./src/index.ts"]
+  },
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "typecheck": "tsrs --noEmit --fast",
+    "lint": "oxlint --type-aware --deny-warnings",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "dependencies": {
+    "@earendil-works/pi-schema": "^1.7.0",
+    "effect": "4.1.7"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@effect/vitest": "4.1.7",
+    "@types/node": "26.6.11",
+    "oxlint": "1.93.0",
+    "tsrs": "7.1.0-beta.tsrs6",
+    "vitest": "5.1.2"
+  }
+}
