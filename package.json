@@ -12,7 +12,7 @@
   "files": ["src", "README.md", "CHANGELOG.md", "LICENSE"],
   "pi": {
     "extensions": ["./src/index.ts"],
-    "image": "https://raw.githubusercontent.com/gwynnnplaine/pi-rex/master/docs/demo.gif"
+    "image": "https://raw.githubusercontent.com/gwynnnplaine/pi-rex/main/docs/demo.gif"
   },
   "packageManager": "pnpm@12.23.0",
   "scripts": {

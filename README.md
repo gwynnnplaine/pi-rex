@@ -13,10 +13,10 @@ Built on [Effect](https://effect.website): every action is parsed into a typed r
 ## Install
 
 ```bash
-pi install git:github.com/gwynnnplaine/pi-rex@v0.2.1
+pi install git:github.com/gwynnnplaine/pi-rex
 ```
 
-The tag pins the version; leave it off to follow `master`.
+This follows `main`; add a tag such as `@v0.2.1` to pin a release.
 
 Pi must run inside a Rex terminal (`REX_BLOCK` is set), with `rex` on `PATH` or in `REX_BIN_DIR`.
 
