@@ -1,8 +1,10 @@
 # pi-rex
 
-A [Pi](https://pi.dev) tool for [Rex](https://www.superlogical.com/rex), the terminal Pi runs in. Pi can open tabs and panes the user can see, run another agent in one and wait for its turn, wait for a command to exit or print something, and read, type into, rename, focus or close any pane in the session.
+**Control your Rexies with Pi.** Pi opens panes, starts agents in them, waits for their answers, and closes them when done.
 
 ![Pi opens a dev server below and a reviewer agent on the right, waits for each, then closes both](docs/demo.gif)
+
+A [Pi](https://pi.dev) tool for [Rex](https://www.superlogical.com/rex), the terminal Pi runs in. Pi can open tabs and panes the user can see, run another agent in one and wait for its turn, wait for a command to exit or print something, and read, type into, rename, focus or close any pane in the session.
 
 It fills the role of `pi-herdr` for Herdr users moving to Rex.
 
