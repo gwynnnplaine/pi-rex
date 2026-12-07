@@ -178,6 +178,13 @@ describe("wait for a port", () => {
       assert.include(textOf(result), `"agent" exited 1 (exit status 1) before listening on TCP port 4321`)
     }))
 
+  it.live("with any, names the condition plainly when the program exits first", () =>
+    Effect.gen(function*() {
+      const { run } = yield* setup({ process: [`{"last_exit":{"exit_code":1,"error":"exit status 1"}}`] })
+      const result = yield* run({ kind: "Wait", target: "agent", condition: { kind: "Port", port: "any" }, timeoutMs: 1000 })
+      assert.include(textOf(result), "before listening on any TCP port;")
+    }))
+
   it.live("on timeout with a partial port list, says the port may be open", () =>
     Effect.gen(function*() {
       const { run } = yield* setup({ ports: [portsJson("partial", [9229])] })

@@ -242,7 +242,7 @@ export const describeCondition = (condition: Condition): string => {
     case "State":
       return `state ${condition.states.join(" or ")}`
     case "Port":
-      return condition.port === "any" ? "a listening TCP port" : `listening on TCP port ${condition.port}`
+      return condition.port === "any" ? "listening on any TCP port" : `listening on TCP port ${condition.port}`
     default:
       return absurd(condition)
   }
