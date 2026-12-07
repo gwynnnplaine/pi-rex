@@ -6,7 +6,7 @@
 
 A [Pi](https://pi.dev) tool for [Rex](https://www.superlogical.com/rex), the terminal Pi runs in. Pi can open tabs and panes the user can see, run another agent in one and wait for its turn, wait for a command to exit or print something, and read, type into, rename, focus or close any pane in the session.
 
-It fills the role of `pi-herdr` for Herdr users moving to Rex.
+It fills the role of [`pi-herdr`](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-herdr) by [Can Celik](https://github.com/ogulcancelik), creator of [Herdr](https://github.com/herdrdev/herdr), for Herdr users moving to Rex.
 
 Built on [Effect](https://effect.website): every action is parsed into a typed request, every failure is a typed error with a message that says what to do next, and waits are bounded polls that Pi's abort interrupts.
 
