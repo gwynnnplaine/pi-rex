@@ -1,7 +1,7 @@
 {
   "name": "@gwynnnplaine/pi-rex",
   "version": "0.2.0",
-  "description": "A Pi tool for Rex: open panes and tabs, run other agents in them, wait for an exit, output or an agent's turn, read, type, rename, focus and close.",
+  "description": "Control your Rexies with Pi: open Rex panes, start agents in them, wait for a port, an exit, output or an agent's turn, then close them. Built on Effect.",
   "keywords": ["pi-package", "pi", "rex", "terminal", "agents"],
   "license": "MIT",
   "type": "module",

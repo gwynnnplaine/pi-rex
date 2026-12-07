@@ -8,11 +8,15 @@ A [Pi](https://pi.dev) tool for [Rex](https://www.superlogical.com/rex), the ter
 
 It fills the role of `pi-herdr` for Herdr users moving to Rex.
 
+Built on [Effect](https://effect.website): every action is parsed into a typed request, every failure is a typed error with a message that says what to do next, and waits are bounded polls that Pi's abort interrupts.
+
 ## Install
 
 ```bash
-pi install git:github.com/gwynnnplaine/pi-rex
+pi install git:github.com/gwynnnplaine/pi-rex@v0.2.0
 ```
+
+The tag pins the version; leave it off to follow `master`.
 
 Pi must run inside a Rex terminal (`REX_BLOCK` is set), with `rex` on `PATH` or in `REX_BIN_DIR`.
 
@@ -52,7 +56,7 @@ A pane opened from a Pi with `PI_CODING_AGENT_DIR` set gets the same value, so a
 
 ## Compatibility
 
-The tool reads JSON from `rex run --json`, `rex block ls --json`, `rex api call session.view`, and the `program_status` and `process` block methods. A Rex release that changes them shows as an "output did not decode" error naming the call.
+The tool reads JSON from `rex run --json`, `rex block ls --json`, `rex api call session.view`, and the `program_status`, `process` and `ports` block methods. A Rex release that changes them shows as an "output did not decode" error naming the call.
 
 ## Develop
 
