@@ -90,6 +90,12 @@ export const spec = defineSpec({
         "Run work the user should see in Rex, the terminal Pi runs in: open a terminal in a new tab, a pane beside this one, or a floating pane, read its screen, type into it, wait on it, rename, focus and close it. Use it for long-running or interactive programs (dev servers, watchers, REPLs) and for other agents: open `pi --model …` in a pane, send the task with wait: true, and read the settled reply; never poll with sleep loops in bash. Use bash for commands whose output you only need once.",
       promptSnippet:
         "Open, read, type into, wait on, rename, focus and close Rex tabs and panes; start and drive other agents (pi) in them.",
+      promptGuidelines: [
+        "Use rex wait with port to wait for a server to start, not pattern; use pattern only for programs that never listen on a port.",
+        "Use rex wait or rex send with wait: true instead of sleep loops in bash."
+      ],
+      // Calls depend on each other (open, then wait on what it opened); in parallel, the wait would miss the pane.
+      executionMode: "sequential",
       parameters: REX_PARAMS
     }
   }

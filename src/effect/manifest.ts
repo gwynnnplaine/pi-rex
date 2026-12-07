@@ -90,6 +90,10 @@ export interface ToolSpec<P extends Schema = Schema> {
   readonly label: string
   readonly description: string
   readonly promptSnippet: string
+  /** Rules Pi adds to the system prompt while the tool is active; each names the tool, since Pi lists them flat. */
+  readonly promptGuidelines?: ReadonlyArray<string>
+  /** "sequential" keeps a call from running beside the other calls of the same message. */
+  readonly executionMode?: "sequential" | "parallel"
   readonly parameters: P
 }
 
@@ -239,6 +243,8 @@ export const register = <S extends Spec, C extends Notifies>(
       label: tool.label,
       description: tool.description,
       promptSnippet: tool.promptSnippet,
+      ...(tool.promptGuidelines === undefined ? {} : { promptGuidelines: [...tool.promptGuidelines] }),
+      ...(tool.executionMode === undefined ? {} : { executionMode: tool.executionMode }),
       parameters: tool.parameters,
       execute: async (_toolCallId, params, signal, _onUpdate, ctx) => (await program()).tool(name, params, signal, ctx)
     })

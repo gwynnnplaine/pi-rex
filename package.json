@@ -1,14 +1,18 @@
 {
   "name": "@gwynnnplaine/pi-rex",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A Pi tool for Rex: open panes and tabs, run other agents in them, wait for an exit, output or an agent's turn, read, type, rename, focus and close.",
   "keywords": ["pi-package", "pi", "rex", "terminal", "agents"],
   "license": "MIT",
   "type": "module",
-  "repository": { "type": "git", "url": "git+https://github.com/gwynnnplaine/pi-rex.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gwynnnplaine/pi-rex.git"
+  },
   "files": ["src", "README.md", "CHANGELOG.md", "LICENSE"],
   "pi": {
-    "extensions": ["./src/index.ts"]
+    "extensions": ["./src/index.ts"],
+    "image": "https://raw.githubusercontent.com/gwynnnplaine/pi-rex/master/docs/demo.gif"
   },
   "packageManager": "pnpm@12.23.0",
   "scripts": {

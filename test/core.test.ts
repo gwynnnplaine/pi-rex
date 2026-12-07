@@ -13,6 +13,7 @@ import {
   stepTurn,
   findOpened,
   lastLines,
+  omittedNote,
   openArgs,
   openedBlock,
   parseRequest,
@@ -232,6 +233,14 @@ describe("lastLines", () => {
       assert.isTrue(all.join("\n").endsWith(out.text))
     }
   )
+
+  it("caps a reply at Pi's 50 KB, keeping the end, and says so", () => {
+    const screen = `${"x".repeat(200_000)}\nlast line\n`
+    const out = lastLines(screen, 40)
+    assert.isAtMost(Buffer.byteLength(out.text), 50 * 1024)
+    assert.isTrue(out.text.endsWith("last line"))
+    assert.include(omittedNote(out), "[showing the last 50.0KB of 195.3KB")
+  })
 })
 
 describe("parseRequest: wait, send with wait, and the herdr-parity actions", () => {

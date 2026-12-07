@@ -24,6 +24,7 @@ import {
   INHERITED_NAMES,
   isBlockId,
   lastLines,
+  omittedNote,
   listArgs,
   openArgs,
   type Opened,
@@ -273,7 +274,11 @@ export class Terminals extends Context.Service<Terminals, {
     const processOfBlock = (block: string) => decoded(callArgs(block, "process"), processOf)
     const portsOfBlock = (block: string) => decoded(callArgs(block, "ports"), portsOf)
     const screen = (block: string) => cli.run(captureArgs(block))
-    const tail = (block: string) => Effect.map(screen(block), (text) => lastLines(text, TAIL_LINES).text)
+    const tail = (block: string) =>
+      Effect.map(screen(block), (text) => {
+        const shown = lastLines(text, TAIL_LINES)
+        return shown.cutFrom === undefined ? shown.text : omittedNote(shown) + shown.text
+      })
 
     /**
      * Polls `probe` every pollMs until it yields a value or `timeoutMs`
@@ -466,8 +471,7 @@ export class Terminals extends Context.Service<Terminals, {
           case "Read": {
             const { block } = yield* resolve("read", request.target)
             const shown = lastLines(yield* screen(block), request.lines)
-            const head = shown.omitted > 0 ? `[${shown.omitted} earlier lines omitted]\n` : ""
-            return reply(head + shown.text, { block, omitted: shown.omitted })
+            return reply(omittedNote(shown) + shown.text, { block, omitted: shown.omitted })
           }
           case "Send": {
             const target = yield* notSelf("send", request.target)
