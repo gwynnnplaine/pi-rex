@@ -1,6 +1,6 @@
 {
   "name": "@gwynnnplaine/pi-rex",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Control your Rexies with Pi: open Rex panes, start agents in them, wait for a port, an exit, output or an agent's turn, then close them. Built on Effect.",
   "keywords": [
     "pi-package",
