@@ -1,5 +1,7 @@
 # pi-rex
 
+[![npm](https://img.shields.io/npm/v/@gwynnnplaine/pi-rex?style=flat-square&color=111111&logo=npm)](https://www.npmjs.com/package/@gwynnnplaine/pi-rex)
+
 **Control your Rexies with Pi.** Pi opens panes, starts agents in them, waits for their answers, and closes them when done.
 
 ![Pi opens a dev server below and a reviewer agent on the right, waits for each, then closes both](docs/demo.gif)
@@ -13,10 +15,10 @@ Built on [Effect](https://effect.website): every action is parsed into a typed r
 ## Install
 
 ```bash
-pi install git:github.com/gwynnnplaine/pi-rex
+pi install npm:@gwynnnplaine/pi-rex
 ```
 
-This follows `main`; add a tag such as `@v0.2.1` to pin a release.
+Or follow `main` with `pi install git:github.com/gwynnnplaine/pi-rex`.
 
 Pi must run inside a Rex terminal (`REX_BLOCK` is set), with `rex` on `PATH` or in `REX_BIN_DIR`.
 
@@ -68,4 +70,4 @@ pi --no-extensions -e .   # try it
 
 ## Release
 
-Bump `version` in `package.json`, add a `## [x.y.z] - date` section to `CHANGELOG.md`, commit, then `git tag -m "pi-rex x.y.z" vx.y.z && git push origin vx.y.z`. The release workflow checks that the tag matches the version, runs `pnpm check`, and publishes a GitHub release with that changelog section as notes.
+Bump `version` in `package.json`, add a `## [x.y.z] - date` section to `CHANGELOG.md`, commit, then `git tag -m "pi-rex x.y.z" vx.y.z && git push origin vx.y.z`. CI then checks the tag matches `package.json`, runs `pnpm check`, publishes to npm with provenance and creates the GitHub release with that changelog section as notes. npm scans each new version before it goes public, which can take several minutes.

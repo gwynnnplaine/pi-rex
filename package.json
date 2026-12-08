@@ -2,16 +2,32 @@
   "name": "@gwynnnplaine/pi-rex",
   "version": "0.2.1",
   "description": "Control your Rexies with Pi: open Rex panes, start agents in them, wait for a port, an exit, output or an agent's turn, then close them. Built on Effect.",
-  "keywords": ["pi-package", "pi", "rex", "terminal", "agents"],
+  "keywords": [
+    "pi-package",
+    "pi",
+    "rex",
+    "terminal",
+    "agents"
+  ],
   "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gwynnnplaine/pi-rex.git"
   },
-  "files": ["src", "README.md", "CHANGELOG.md", "LICENSE"],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "pi": {
-    "extensions": ["./src/index.ts"],
+    "extensions": [
+      "./src/index.ts"
+    ],
     "image": "https://raw.githubusercontent.com/gwynnnplaine/pi-rex/main/docs/demo.gif"
   },
   "packageManager": "pnpm@12.23.0",
