@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.2.2] - 2026-12-08
+
+- Published to npm as `@gwynnnplaine/pi-rex`: install with `pi install npm:@gwynnnplaine/pi-rex`. A pushed `v*` tag publishes it from GitHub Actions with npm trusted publishing and provenance, then creates the GitHub release.
+- CI runs on Node 26, with every action pinned to a commit SHA and kept current by Dependabot.
+
 ## [0.2.1] - 2026-12-07
 
 - Release workflow: a pushed `v*` tag that matches `package.json` runs the checks and publishes a GitHub release with this file's section as notes.
